@@ -6,19 +6,20 @@
   <title>Pigsrule.com - The Official Search Engine</title>
   <style>
     * { box-sizing: border-box; }
+       .dice-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
     .theme-dice-btn {
-      position: fixed !important;
-      top: 18px !important;
-      right: 18px !important;
-      width: 66px !important;
-      height: 66px !important;
+      width: 64px;
+      height: 64px;
       padding: 0;
       border: none;
       background: transparent;
       cursor: pointer;
-      z-index: 9999;
       transition: transform 0.2s ease;
-      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+      filter: drop-shadow(0 4px 8px rgba(184, 41, 111, 0.28));
     }
     .theme-dice-btn:hover { transform: scale(1.12); }
     body {
@@ -110,7 +111,6 @@
   </style>
 </head>
 <body>
-  <button type="button" id="themeDiceBtn" class="theme-dice-btn" onclick="rollThemeDice()" title="Roll Theme Dice">
     <span id="diceFace"></span>
   </button>
   <header>
@@ -123,10 +123,14 @@
       <input type="text" id="searchInput" placeholder="Search anything on Pigsrule.com..." autofocus required />
       <button type="submit">🔍 Search</button>
     </form>
+    <div class="dice-row">
+      <button type="button" id="themeDiceBtn" class="theme-dice-btn" onclick="rollThemeDice()" title="Roll Theme Dice">
+        <span id="diceFace"></span>
+      </button>
+    </div>
   </main>
   <section id="resultsArea"></section>
   <footer>Powered by Pigsrule.com &bull; Built for Creators, Readers &amp; Gamers</footer>
-
   <script src="data.js"></script>
   <script>
     let currentDiceRoll = 1;
