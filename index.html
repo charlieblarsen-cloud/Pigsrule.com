@@ -1,1 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pigsrule.com - The Official Search Engine</title>
+  <style>
+    * { box-sizing: border-box; }
+    .theme-dice-btn {
+      position: fixed !important;
+      top: 18px !important;
+      right: 18px !important;
+      width: 76px !important;
+      height: 76px !important;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      z-index: 9999;
+      transition: transform 0.2s ease;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+    }
+    .theme-dice-btn:hover { transform: scale(1.12); }
+    body {
+      margin: 0;
+      padding: 30px 20px 60px;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd6e7 0%, #f3d9ff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #3a1226;
+    }
+    body.has-results { justify-content: flex-start; }
+    header { text-align: center; margin-bottom: 24px; }
+    .pig-icon { font-size: 72px; display: block; margin-bottom: 10px; }
+    h1 { font-size: 48px; margin: 0; color: #b8296f; text-shadow: 2px 2px 0px #ffffff; }
+    .subtitle { font-size: 16px; color: #6b244b; margin-top: 6px; font-weight: bold; }
+    .search-container {
+      width: 100%;
+      max-width: 780px;
+      background-color: #ffffff;
+      padding: 22px;
+      border-radius: 22px;
+      border: 4px solid #cc7a9f;
+      box-shadow: 0 10px 25px rgba(184, 41, 111, 0.2);
+    }
+    form.search-row { display: flex; gap: 10px; width: 100%; margin: 0; }
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      font-size: 18px;
+      font-family: inherit;
+      border: 3px solid #decaff;
+      border-radius: 14px;
+      outline: none;
+    }
+    button[type="submit"] {
+      padding: 14px 24px;
+      font-size: 18px;
+      font-weight: bold;
+      font-family: inherit;
+      background-color: #c78dcc;
+      color: #ffffff;
+      border: 3px solid #923c99;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background-color: #b8296f; border-color: #7a1848; }
+    #resultsArea { width: 100%; max-width: 780px; margin-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .result-card { background-color: #ffffff; padding: 18px 22px; border-radius: 16px; border: 3px solid #decaff; box-shadow: 0 4px 12px rgba(184, 41, 111, 0.1); }
+    .result-badge { display: inline-block; font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 2px 8px; border-radius: 8px; background: #f3d9ff; color: #6b244b; margin-bottom: 6px; }
+    .result-url { font-size: 13px; color: #923c99; margin-bottom: 4px; word-break: break-all; }
+    .result-title { font-size: 20px; font-weight: bold; color: #b8296f; text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .result-title:hover { text-decoration: underline; }
+    .result-snippet { font-size: 15px; color: #3a1226; line-height: 1.45; margin: 0; }
+    .status-msg { text-align: center; font-size: 16px; font-weight: bold; color: #6b244b; padding: 20px; background: rgba(255, 255, 255, 0.85); border-radius: 16px; border: 2px solid #cc7a9f; }
+    .web-btn { display: inline-block; margin-top: 12px; padding: 10px 18px; background-color: #b8296f; color: #ffffff; text-decoration: none; border-radius: 12px; font-weight: bold; }
+    footer { margin-top: auto; padding-top: 30px; font-size: 14px; color: #6b244b; text-align: center; }
+    @keyframes diceShake { 0%, 100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-20deg) scale(1.15); } 50% { transform: rotate(20deg) scale(1.15); } 75% { transform: rotate(-15deg) scale(1.1); } }
+    .dice-rolling { animation: diceShake 0.45s ease-in-out; }
+    @keyframes barrelRoll { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .do-spin { animation: barrelRoll 1.2s ease-in-out; }
+    @keyframes tardisPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.15; transform: scale(0.92); } }
+    body.tardis-mode { background: linear-gradient(135deg, #001f3f 0%, #003b6f 100%); color: #ffffff; }
+    body.tardis-mode h1 { color: #7fdbff; text-shadow: 2px 2px 0px #001f3f; }
+    body.tardis-mode .subtitle, body.tardis-mode footer { color: #bce8ff; }
+    body.tardis-mode .pig-icon { animation: tardisPulse 1.4s infinite; }
+    body.nox-mode { background: linear-gradient(135deg, #160c1f 0%, #2a1238 100%); color: #f5e6ff; }
+    body.nox-mode h1 { color: #ff79c6; text-shadow: 2px 2px 0px #160c1f; }
+    body.nox-mode .subtitle, body.nox-mode footer { color: #d8b4f8; }
+    body.nox-mode .search-container, body.nox-mode .result-card, body.nox-mode .status-msg { background-color: #241433; color: #f5e6ff; border-color: #923c99; }
+    body.nox-mode .result-snippet { color: #e9d5ff; }
+    body.nox-mode input[type="text"] { background-color: #160c1f; color: #ffffff; border-color: #923c99; }
+    body.lumos-mode { background: linear-gradient(135deg, #fffdf0 0%, #fff3b0 100%); }
+    body.lumos-mode .search-container { box-shadow: 0 0 40px 12px rgba(255, 223, 70, 0.85); border-color: #f5b700; }
+    body.forest-mode { background-color: #0f3d24; background-image: radial-gradient(circle at 80% 15%, rgba(255, 248, 175, 0.35) 0%, transparent 45%), radial-gradient(ellipse at 15% 100%, #1d6b3b 0%, transparent 55%), radial-gradient(ellipse at 85% 100%, #15572f 0%, transparent 60%), linear-gradient(180deg, #1b5e35 0%, #0d3b20 55%, #072413 100%); color: #e8ffe8; }
+    body.forest-mode h1 { color: #9ef01a; text-shadow: 2px 3px 0px #062111; }
+    body.forest-mode .subtitle, body.forest-mode footer { color: #c7f9cc; text-shadow: 1px 1px 2px #062111; }
+    body.forest-mode .search-container { border-color: #52b788; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); }
+    body.sunset-mode { background-color: #2b1055; background-image: radial-gradient(circle at 50% 62%, #fff3b0 0%, #ff9e00 14%, #ff5400 28%, transparent 55%), linear-gradient(180deg, #240046 0%, #7b2cbf 28%, #ff6d00 58%, #1d1e4e 62%, #0b132b 100%); color: #fff3e6; }
+    body.sunset-mode h1 { color: #ffd166; text-shadow: 2px 3px 0px #3c096c; }
+    body.sunset-mode .subtitle, body.sunset-mode footer { color: #ffe5d9; text-shadow: 1px 1px 3px #240046; }
+    body.sunset-mode .search-container { border-color: #ff9e00; box-shadow: 0 10px 28px rgba(36, 0, 70, 0.55); }
+    .egg-banner { background: linear-gradient(90deg, #ff69b4, #9b51e0); color: #ffffff; font-weight: bold; text-align: center; padding: 14px 20px; border-radius: 16px; border: 3px solid #ffffff; box-shadow: 0 6px 18px rgba(184, 41, 111, 0.35); font-size: 17px; }
+    @keyframes pigFall { 0% { transform: translateY(-60px) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(360deg); opacity: 0.9; } }
+    .falling-pig { position: fixed; top: -50px; font-size: 34px; pointer-events: none; z-index: 9999; animation: pigFall linear forwards; }
+  </style>
+</head>
+<body>
+  <button type="button" id="themeDiceBtn" class="theme-dice-btn" onclick="rollThemeDice()" title="Roll Theme Dice">
+    <span id="diceFace"></span>
+  </button>
+  <header>
+    <span class="pig-icon">🐷</span>
+    <h1 translate="no"><span>P</span><span>i</span><span>g</span><span>s</span><span>r</span><span>u</span><span>l</span><span>e</span><span>.</span><span>c</span><span>o</span><span>m</span></h1>
+    <div class="subtitle">Search Doctor Who, Poki, D&amp;D, Animals, Comics, Books, Harry Potter, Maps, Creative Apps &amp; More!</div>
+  </header>
+  <main class="search-container">
+    <form class="search-row" action="javascript:void(0);" onsubmit="return runSearch(event);">
+      <input type="text" id="searchInput" placeholder="Search anything on Pigsrule.com..." autofocus required />
+      <button type="submit">🔍 Search</button>
+    </form>
+  </main>
+  <section id="resultsArea"></section>
+  <footer>Powered by Pigsrule.com &bull; Built for Creators, Readers &amp; Gamers</footer>
 
+  <script src="data.js"></script>
+  <script>
+    let currentDiceRoll = 1;
+    function getSmoothDiceSVG(num) {
+      const pips = {
+        1: '<circle cx="50" cy="50" r="10" fill="#b8296f"/>',
+        2: '<circle cx="30" cy="30" r="9" fill="#b8296f"/><circle cx="70" cy="70" r="9" fill="#b8296f"/>',
+        3: '<circle cx="28" cy="28" r="8.5" fill="#b8296f"/><circle cx="50" cy="50" r="8.5" fill="#b8296f"/><circle cx="72" cy="72" r="8.5" fill="#b8296f"/>',
+        4: '<circle cx="30" cy="30" r="9" fill="#b8296f"/><circle cx="70" cy="30" r="9" fill="#b8296f"/><circle cx="30" cy="70" r="9" fill="#b8296f"/><circle cx="70" cy="70" r="9" fill="#b8296f"/>',
+        5: '<circle cx="28" cy="28" r="8.5" fill="#b8296f"/><circle cx="72" cy="28" r="8.5" fill="#b8296f"/><circle cx="50" cy="50" r="8.5" fill="#b8296f"/><circle cx="28" cy="72" r="8.5" fill="#b8296f"/><circle cx="72" cy="72" r="8.5" fill="#b8296f"/>',
+        6: '<circle cx="30" cy="25" r="8" fill="#b8296f"/><circle cx="70" cy="25" r="8" fill="#b8296f"/><circle cx="30" cy="50" r="8" fill="#b8296f"/><circle cx="70" cy="50" r="8" fill="#b8296f"/><circle cx="30" cy="75" r="8" fill="#b8296f"/><circle cx="70" cy="75" r="8" fill="#b8296f"/>'
+      };
+      return '<svg viewBox="0 0 100 100" width="76" height="76" style="width:76px;height:76px;display:block;" xmlns="http://w3.org">' +
+             '<defs><linearGradient id="diceGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+             '<stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f3d9ff"/>' +
+             '</linearGradient></defs>' +
+             '<rect x="6" y="6" width="88" height="88" rx="22" fill="url(#diceGrad)" stroke="#cc7a9f" stroke-width="5"/>' +
+             pips[num] + '</svg>';
+    }
+    function rollThemeDice() {
+      const btn = document.getElementById('themeDiceBtn');
+      const face = document.getElementById('diceFace');
+      let roll = Math.floor(Math.random() * 6) + 1;
+      while (roll === currentDiceRoll) { roll = Math.floor(Math.random() * 6) + 1; }
+      currentDiceRoll = roll;
+      btn.classList.remove('dice-rolling'); void btn.offsetWidth; btn.classList.add('dice-rolling');
+      document.body.classList.remove('nox-mode', 'tardis-mode', 'lumos-mode', 'forest-mode', 'sunset-mode');
+      const themeNames = ['1: Classic Pink', '2: Nox Dark', '3: TARDIS Blue', '4: Lumos Glow', '5: Capybara Jungle', '6: Sunset Gold'];
+      face.innerHTML = getSmoothDiceSVG(roll);
+      btn.title = themeNames[roll - 1];
+      if (roll === 2) { document.body.classList.add('nox-mode'); }
+      else if (roll === 3) { document.body.classList.add('tardis-mode'); }
+      else if (roll === 4) { document.body.classList.add('lumos-mode'); }
+      else if (roll === 5) { document.body.classList.add('forest-mode'); }
+      else if (roll === 6) { document.body.classList.add('sunset-mode'); }
+    }
+    document.getElementById('diceFace').innerHTML = getSmoothDiceSVG(1);
+    function triggerPigRain() {
+      for (let i = 0; i < 28; i++) {
+        const pig = document.createElement('div');
+        pig.className = 'falling-pig'; pig.textContent = '🐷';
+        pig.style.left = Math.random() * 96 + 'vw';
+        pig.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+        pig.style.animationDelay = (Math.random() * 0.8) + 's';
+        document.body.appendChild(pig);
+        setTimeout(function() { pig.remove(); }, 5500);
+      }
+    }
+        function runSearch(event) {
+      if (event) event.preventDefault();
+      const rawQuery = document.getElementById('searchInput').value.trim();
+      const lowerQuery = rawQuery.toLowerCase();
+      const words = lowerQuery.split(/\s+/);
+      const resultsArea = document.getElementById('resultsArea');
+      if (!rawQuery) return false;
+      document.body.classList.add('has-results');
+      let eggHtml = '';
+      if (lowerQuery.indexOf('barrel roll') !== -1 || lowerQuery === 'spin') {
+        const box = document.querySelector('.search-container');
+        box.classList.remove('do-spin'); void box.offsetWidth; box.classList.add('do-spin');
+        eggHtml += '<div class="egg-banner">🌀 Wheeeee! Pigsrule.com did a barrel roll!</div>';
+      }
+      if (lowerQuery.indexOf('pig rain') !== -1 || lowerQuery === 'oink') {
+        triggerPigRain();
+        eggHtml += '<div class="egg-banner">🐷 OINK OINK! Incoming Pig Rain!</div>';
+      }
+      if (lowerQuery.indexOf('tardis') !== -1 || lowerQuery.indexOf('exterminate') !== -1) {
+        document.body.classList.remove('nox-mode', 'lumos-mode', 'forest-mode', 'sunset-mode');
+        document.body.classList.add('tardis-mode');
+        eggHtml += '<div class="egg-banner">🛸 VWORP VWORP! TARDIS Time-Vortex Mode Activated!</div>';
+      }
+      if (lowerQuery === 'lumos') {
+        document.body.classList.remove('nox-mode', 'tardis-mode', 'forest-mode', 'sunset-mode');
+        document.body.classList.add('lumos-mode');
+        eggHtml += '<div class="egg-banner">🪄 LUMOS! Maximum wand brightness activated!</div>';
+      }
+      if (lowerQuery === 'nox') {
+        document.body.classList.remove('lumos-mode', 'tardis-mode', 'forest-mode', 'sunset-mode');
+        document.body.classList.add('nox-mode');
+        eggHtml += '<div class="egg-banner">🌙 NOX! Dark Mode activated!</div>';
+      }
+      if (lowerQuery === 'default' || lowerQuery === 'reset' || lowerQuery === 'normal') {
+        document.body.classList.remove('nox-mode', 'lumos-mode', 'tardis-mode', 'forest-mode', 'sunset-mode');
+        eggHtml += '<div class="egg-banner">🐷 Classic Pink & Purple Theme Restored!</div>';
+      }
+      if (lowerQuery.indexOf('roll d20') !== -1 || lowerQuery.indexOf('nat 20') !== -1) {
+        const roll = Math.floor(Math.random() * 20) + 1;
+        if (roll === 20) { triggerPigRain(); eggHtml += '<div class="egg-banner">🎲 You rolled a 20! CRITICAL HIT! Pigs Rule Forever!</div>'; }
+        else if (roll === 1) { eggHtml += '<div class="egg-banner">🎲 You rolled a 1... Critical Fail! Tazz Xame stole your dice!</div>'; }
+        else { eggHtml += '<div class="egg-banner">🎲 You rolled a ' + roll + ' on the D20!</div>'; }
+      }
+      const db = (typeof pigDatabase !== 'undefined') ? pigDatabase : [];
+      const matches = db.filter(function(item) {
+        const fullText = (item.category + ' ' + item.title + ' ' + item.tags + ' ' + item.snippet).toLowerCase();
+        return words.every(function(word) { return fullText.indexOf(word) !== -1; });
+      });
+      let html = eggHtml;
+      if (matches.length > 0) {
+        matches.forEach(function(item) {
+          html += '<div class="result-card"><span class="result-badge">' + item.category + '</span><div class="result-url">' + item.url + '</div><a class="result-title" href="' + item.url + '">' + item.title + '</a><p class="result-snippet">' + item.snippet + '</p></div>';
+        });
+      } else if (!eggHtml) {
+        html = '<div class="status-msg">🐷 No built-in cards matched "<strong>' + rawQuery + '</strong>" yet!<br/><a class="web-btn" href="https://google.com' + encodeURIComponent(rawQuery) + '">Search the Full Web for "' + rawQuery + '" &rarr;</a></div>';
+      }
+      resultsArea.innerHTML = html;
+      return false;
+    }
+  </script>
+</body>
+</html>
